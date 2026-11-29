@@ -1,0 +1,15 @@
+fastapi>=0.115
+uvicorn[standard]
+python-multipart
+pdf2docx
+python-docx
+pypdf
+pytesseract
+pdf2image
+Pillow
+python-jose[cryptography]
+passlib[bcrypt]
+python-dotenv
+jinja2
+aiofiles
+opencv-python-headless
