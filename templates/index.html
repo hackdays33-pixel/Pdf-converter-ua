@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF у Word онлайн безкоштовно | Конвертер PDF ↔ DOCX з OCR</title>
+  <meta name="description" content="Безкоштовний онлайн-конвертер PDF у Word та Word у PDF. OCR для сканів, швидка конвертація. Ліміт 3 файли на день на безкоштовному плані.">
+  <meta name="keywords" content="pdf у word, pdf to word, конвертер pdf у word, pdf в word, ocr pdf, word to pdf, конвертувати pdf у word">
+  <link rel="canonical" href="https://yourdomain.com/">
+  <link rel="stylesheet" href="/static/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta property="og:title" content="PDF у Word онлайн — швидкий конвертер з OCR">
+  <meta property="og:description" content="Конвертуйте PDF у редагований Word за секунди. Підтримка сканів через OCR.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/" class="logo">📄 PDF<span>Converter</span></a>
+      <nav>
+        <a href="/pricing">Тарифи</a>
+        {% if user %}
+          <span class="user">{{ user.email }} ({{ user.plan }})</span>
+          <a href="/logout">Вийти</a>
+        {% else %}
+          <a href="/login">Увійти</a>
+          <a href="/register" class="btn-sm">Реєстрація</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Конвертер PDF у Word</h1>
+        <p class="lead">Просто перетягніть файл нижче. Підтримка сканів через OCR. Безкоштовно до 15 файлів на день.</p>
+        {% if user and user.plan == 'free' %}
+          <p class="limit">Залишилось сьогодні: {{ 15 - user.get('daily_count', 0) }} з 15</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="tools container">
+      <div class="tabs">
+        <button class="tab active" data-tab="pdf2docx">PDF → Word</button>
+        <button class="tab" data-tab="docx2pdf">Word → PDF</button>
+        <button class="tab" data-tab="pdf2txt">PDF → Текст</button>
+      </div>
+
+      <div id="pdf2docx" class="panel active">
+        <form class="convert-form" data-action="pdf2docx">
+          <div class="dropzone">
+            <input type="file" name="file" accept=".pdf" required>
+            <p>Перетягніть PDF або натисніть для вибору</p>
+          </div>
+          <label><input type="checkbox" name="ocr"> Примусовий OCR (для сканів)</label>
+          <button type="submit" class="btn">Конвертувати у Word</button>
+        </form>
+      </div>
+
+      <div id="docx2pdf" class="panel">
+        <form class="convert-form" data-action="docx2pdf">
+          <div class="dropzone">
+            <input type="file" name="file" accept=".docx" required>
+            <p>Перетягніть .docx</p>
+          </div>
+          <button type="submit" class="btn">Конвертувати у PDF</button>
+        </form>
+      </div>
+
+      <div id="pdf2txt" class="panel">
+        <form class="convert-form" data-action="pdf2txt">
+          <div class="dropzone">
+            <input type="file" name="file" accept=".pdf" required>
+            <p>Виберіть PDF</p>
+          </div>
+          <label><input type="checkbox" name="ocr"> OCR</label>
+          <button type="submit" class="btn">Витягти текст</button>
+        </form>
+      </div>
+
+      <div id="status"></div>
+    </section>
+
+    <section class="features container">
+      <h2>Чому обирають нас</h2>
+      <div class="grid">
+        <div class="card"><h3>⚡ Швидко</h3><p>Конвертація за секунди на потужному сервері.</p></div>
+        <div class="card"><h3>🔍 OCR</h3><p>Розпізнавання сканів та фото (українська + англійська).</p></div>
+        <div class="card"><h3>🔒 Приватно</h3><p>Файли видаляються одразу після обробки.</p></div>
+        <div class="card"><h3>💰 Дешево</h3><p>Pro всього за копійки — безліміт.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 PDFConverter. Конвертер PDF у Word онлайн для України.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".tab").forEach(t => {
+      t.onclick = () => {
+        document.querySelectorAll(".tab,.panel").forEach(el => el.classList.remove("active"));
+        t.classList.add("active");
+        document.getElementById(t.dataset.tab).classList.add("active");
+      };
+    });
+
+    document.querySelectorAll(".convert-form").forEach(form => {
+      const zone = form.querySelector(".dropzone");
+      const input = form.querySelector("input[type=file]");
+      zone.onclick = () => input.click();
+      zone.ondragover = e => { e.preventDefault(); zone.classList.add("hover"); };
+      zone.ondragleave = () => zone.classList.remove("hover");
+      zone.ondrop = e => { e.preventDefault(); zone.classList.remove("hover"); input.files = e.dataTransfer.files; zone.querySelector("p").textContent = input.files[0]?.name || "Файл обрано"; };
+      input.onchange = () => zone.querySelector("p").textContent = input.files[0]?.name || "Файл обрано";
+
+      form.onsubmit = async e => {
+        e.preventDefault();
+        const status = document.getElementById("status");
+        status.textContent = "Обробка...";
+        status.className = "loading";
+        const fd = new FormData(form);
+        fd.append("action", form.dataset.action);
+        try {
+          const res = await fetch("/convert", { method: "POST", body: fd });
+          if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.error || "Помилка");
+          }
+          const blob = await res.blob();
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = res.headers.get("content-disposition")?.split("filename=")[1]?.replace(/"/g, "") || "result";
+          a.click();
+          status.textContent = "✅ Готово! Файл завантажено.";
+          status.className = "success";
+        } catch (err) {
+          status.textContent = "❌ " + err.message;
+          status.className = "error";
+        }
+      };
+    });
+  </script>
+</body>
+</html>

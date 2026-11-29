@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Тарифи — PDF Converter</title>
+  <meta name="description" content="Безкоштовний план 15 конвертацій на день. Pro — безліміт за символічну плату.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/" class="logo">📄 PDF<span>Converter</span></a>
+      <a href="/">Назад</a>
+    </div>
+  </header>
+  <main class="container pricing">
+    <h1>Тарифи</h1>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <p class="price">0 ₴</p>
+        <ul>
+          <li>15 конвертацій на день</li>
+          <li>PDF ↔ Word</li>
+          <li>OCR</li>
+        </ul>
+      </div>
+      <div class="plan featured">
+        <h3>Pro</h3>
+        <p class="price">149 ₴ / міс</p>
+        <ul>
+          <li>Безліміт</li>
+          <li>Пріоритетна обробка</li>
+          <li>Усі інструменти</li>
+        </ul>
+        {% if user %}
+          <form method="post" action="/upgrade">
+            <button class="btn">Перейти на Pro (демо)</button>
+          </form>
+        {% else %}
+          <a href="/register" class="btn">Зареєструватися</a>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</body>
+</html>
